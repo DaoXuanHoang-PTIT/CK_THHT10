@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "description": "Du lieu gia lap phuc vu Chu de 10 - Danh gia Tight Coupling va Loose Coupling (Academic - Finance)",
+    "note": "Tat ca du lieu sinh vien va hoc phan deu la gia lap, khong phai du lieu ca nhan thuc te."
+  },
+  "finance_pricing_policy": {
+    "price_per_credit": {
+      "CHINH_QUY": 480000,
+      "CHAT_LUONG_CAO": 950000
+    },
+    "lab_fee_per_course": 250000,
+    "discount_rates": {
+      "NONE": 0.0,
+      "HOC_BONG_30": 0.3,
+      "CHINH_SACH_50": 0.5
+    }
+  },
+  "sample_enrollments": [
+    {
+      "eventId": "EVT-2026-0001",
+      "studentId": "SV001",
+      "studentName": "Nguyen Van An (Gia lap)",
+      "programType": "CHINH_QUY",
+      "discountCode": "NONE",
+      "semester": "2026-1",
+      "courses": [
+        {"courseCode": "IT305", "courseName": "Kien truc Huong dich vu & Tich hop", "credits": 3, "hasLab": true},
+        {"courseCode": "GE102", "courseName": "Tieng Anh Chuyen nganh", "credits": 2, "hasLab": false}
+      ]
+    },
+    {
+      "eventId": "EVT-2026-0002",
+      "studentId": "SV002",
+      "studentName": "Tran Thi Binh (Gia lap)",
+      "programType": "CHAT_LUONG_CAO",
+      "discountCode": "HOC_BONG_30",
+      "semester": "2026-1",
+      "courses": [
+        {"courseCode": "IT201", "courseName": "Cau truc Du lieu & Giai thuat", "credits": 4, "hasLab": true},
+        {"courseCode": "IT301", "courseName": "Co so Du lieu", "credits": 3, "hasLab": true}
+      ]
+    },
+    {
+      "eventId": "EVT-2026-0003",
+      "studentId": "SV003",
+      "studentName": "Le Hoang Cuong (Gia lap)",
+      "programType": "CHINH_QUY",
+      "discountCode": "CHINH_SACH_50",
+      "semester": "2026-1",
+      "courses": [
+        {"courseCode": "IT305", "courseName": "Kien truc Huong dich vu & Tich hop", "credits": 3, "hasLab": true}
+      ]
+    }
+  ]
+}

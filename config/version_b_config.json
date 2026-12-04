@@ -1,0 +1,26 @@
+{
+  "academic_b": {
+    "middleware_url": "http://127.0.0.1:8200/events/enrollment",
+    "status_url": "http://127.0.0.1:8200/events/status",
+    "request_timeout_sec": 1.5
+  },
+  "middleware": {
+    "host": "127.0.0.1",
+    "port": 8200,
+    "adapter_url": "http://127.0.0.1:8201/adapter/charge",
+    "delivery_timeout_sec": 1.0,
+    "retry_interval_sec": 0.3,
+    "max_retries": 5
+  },
+  "adapter": {
+    "host": "127.0.0.1",
+    "port": 8201,
+    "finance_url": "http://127.0.0.1:8202/finance/internal/bill",
+    "target_internal_schema": "v1",
+    "request_timeout_sec": 1.0
+  },
+  "finance_b": {
+    "host": "127.0.0.1",
+    "port": 8202
+  }
+}

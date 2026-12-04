@@ -1,0 +1,12 @@
+test_01_baseline_business_rule_drift_in_a_vs_correct_in_b (test_coupling_comparison.TestCouplingComparison.test_01_baseline_business_rule_drift_in_a_vs_correct_in_b) ... ok
+test_02_location_change_breaks_a_but_not_b (test_coupling_comparison.TestCouplingComparison.test_02_location_change_breaks_a_but_not_b) ... ok
+test_03_schema_change_breaks_a_but_adapter_isolates_b (test_coupling_comparison.TestCouplingComparison.test_03_schema_change_breaks_a_but_adapter_isolates_b) ... ok
+test_04_high_latency_rejects_a_but_b_accepts_and_recovers (test_coupling_comparison.TestCouplingComparison.test_04_high_latency_rejects_a_but_b_accepts_and_recovers) ... ok
+test_05_finance_offline_and_recovery_plus_contract_error (test_coupling_comparison.TestCouplingComparison.test_05_finance_offline_and_recovery_plus_contract_error) ... ok
+test_06_queue_with_tight_schema_still_fails_dead_letter (test_coupling_comparison.TestCouplingComparison.test_06_queue_with_tight_schema_still_fails_dead_letter)
+Chung minh Message Queue khong mac dinh long neu gui sai schema noi bo. ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 12.736s
+
+OK

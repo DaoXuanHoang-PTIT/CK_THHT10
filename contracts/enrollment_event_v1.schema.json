@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AcademicEnrollmentEvent_v1",
+  "description": "Hop dong thong diep on dinh (Canonical Message Contract) giua Academic va Finance trong Phien ban B.",
+  "type": "object",
+  "required": ["schemaVersion", "eventId", "studentId", "studentName", "programType", "discountCode", "semester", "courses"],
+  "properties": {
+    "schemaVersion": {"type": "string", "const": "1.0"},
+    "eventId": {"type": "string"},
+    "studentId": {"type": "string"},
+    "studentName": {"type": "string"},
+    "programType": {"type": "string", "enum": ["CHINH_QUY", "CHAT_LUONG_CAO"]},
+    "discountCode": {"type": "string"},
+    "semester": {"type": "string"},
+    "courses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["courseCode", "credits", "hasLab"],
+        "properties": {
+          "courseCode": {"type": "string"},
+          "courseName": {"type": "string"},
+          "credits": {"type": "integer", "minimum": 1},
+          "hasLab": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}
