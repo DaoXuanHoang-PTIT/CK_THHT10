@@ -238,7 +238,7 @@ sequenceDiagram
     Note over F: Finance B đang nghẽn (delay 1.5s) hoặc tắt (Offline)
     A->>M: POST /events/enrollment (Canonical v1)
     M->>M: Validate Contract v1 & INSERT status='QUEUED'
-    M-->>A: HTTP 202 Accepted (~26ms)
+    M-->>A: HTTP 202 Accepted (~27ms)
 
     loop Backoff Retry (0.3s x 2^(n-1), tối đa 10s, max_retries=10)
         M->>D: POST /adapter/charge
@@ -276,8 +276,8 @@ Hàm `transform_canonical_to_internal` trong [finance_adapter.py](file:///d:/CK_
 *(Ghi chú: Đề bài yêu cầu thử thay đổi cấu trúc một trường dữ liệu; `schema v2` trong dự án đổi cả 5 trường ở mức nặng hơn đề yêu cầu — ngay cả khi chỉ đổi 1 trường, Phiên bản A vẫn hỏng với `HTTP 400`, còn Phiên bản B vẫn chỉ cần sửa Adapter.)*
 
 ### 3.4. Xử lý ngoại lệ, Backoff Retry, Idempotency và Dead-Letter Queue
-1. **Kiểm tra hợp đồng tại biên (`CONTRACT_VIOLATION`)**: `validate_canonical_event()` kiểm tra chặt kiểu dữ liệu (từ chối body không phải JSON object, `courses` rỗng hoặc phần tử không phải object, `credits` là `bool` như `true`, `courseCode` là số) và trả ngay `HTTP 400`.
-2. **Xung đột `eventId` (`EVENT_ID_CONFLICT`)**: Nếu gửi trùng `eventId` với payload giống hệt, Middleware trả `HTTP 202 (created=false)`; nếu gửi trùng `eventId` nhưng **khác nội dung**, Middleware chặn với **`HTTP 409 EVENT_ID_CONFLICT`** (chống mất đơn âm thầm) \[6\].
+1. **Kiểm tra hợp đồng tại biên (`CONTRACT_VIOLATION`)**: `validate_canonical_event()` kiểm tra chặt kiểu dữ liệu (từ chối body không phải JSON object, `courses` rỗng hoặc phần tử không phải object, `credits` là `bool` như `true`, `courseCode` là số) và trả ngay `HTTP 400` tại cả `Middleware` lẫn `Finance Adapter` (bảo vệ cả Phiên bản C gọi thẳng Adapter).
+2. **Xung đột `eventId` (`EVENT_ID_CONFLICT`)**: Nếu gửi trùng `eventId` với payload giống hệt, Middleware trả `HTTP 202 (created=false)`; nếu gửi trùng `eventId` nhưng **khác nội dung**, cả Middleware và `Finance B` (kiểm tra `fingerprints`) đều chặn với **`HTTP 409 EVENT_ID_CONFLICT`** (chống mất đơn âm thầm) \[6\].
 3. **Exponential Backoff & Dead-Letter (`DEAD_LETTER` + `/events/replay`)**: Khi lỗi tạm thời (`503`, timeout), `next_attempt_at` tăng dần (`0.3 → 0.6 → 1.2 → 2.4 → 4.8 → 9.6 → 10s`, `max_retries=10`, chịu gián đoạn ~`50s`). Khi quá `max_retries` hoặc gặp `HTTP 400` (`INTERNAL_SCHEMA_MISMATCH`, `UNKNOWN_DISCOUNT_CODE`), sự kiện chuyển sang `DEAD_LETTER` với **đúng số `attempts` thực tế** (vd `attempts=1` ở lỗi 400) và có thể phát lại qua `POST /events/replay?eventId=...`.
 4. **Độ bền luồng Worker (`worker_alive`)**: `_deliver_one` và `_worker_loop` bắt mọi `Exception` (kể cả `ValueError` khi thiếu `http://` hoặc `JSONDecodeError` khi phản hồi không phải JSON), ghi `last_error` (`ADAPTER_URL_MISSING` nếu URL rỗng) mà **không bao giờ làm chết worker thread**; `/health` báo `"worker_alive": true`.
 5. **Idempotency nguyên tử tại Finance B**: Trong `with state.lock:`, `Finance B` tăng `received_count[tx_id]`, kiểm tra `invoices_by_event` và tạo hóa đơn `INV-B-{tx_id}` trong cùng khối khóa, trả `BILLED` lần đầu và `IDEMPOTENT_OK` cho mọi request trùng/retry \[3\], \[5\].
@@ -306,9 +306,9 @@ Script [run_4_scenarios.py](file:///d:/CK_THHT/experiments/run_4_scenarios.py) c
 | **TH2. Đổi cấu trúc trường dữ liệu** *(`v1 → v2`)* | **A** | Sửa mã nguồn `academic_a.py` để đổi tên trường | `HTTP 400 SCHEMA_MISMATCH` | **Không tiếp nhận** (`accepted=False`) |
 | | **B** | Sửa `finance_adapter.py` (ánh xạ `v2`) + `config`; `Academic B` và `Middleware`: **0 dòng** | Không lỗi ở `Academic B`/`Middleware`; xuất `INV-B-EVT-SCHEMA-002` (`schema=v2`) | **Tiếp nhận & xử lý bình thường** (`2,650,000 VND`) |
 | **TH3. Độ trễ phản hồi cao** *(`1.5s > 0.6s`)* | **A** | Không khắc phục được ở mô hình đồng bộ hiện tại | `Academic A` timeout (`accepted=False`), nhưng **Finance A vẫn lập 1 hóa đơn "ma"**; gửi lại thành **2 hóa đơn** cho `SV001` | **Báo lỗi cho người dùng nhưng dữ liệu vẫn bị ghi 2 lần** |
-| | **B** | Không cần sửa | `Academic B` nhận `HTTP 202` trong **`26ms`**; `Middleware` vào `RETRY_PENDING (attempts=1)`; khi hết nghẽn `Finance B` nhận `2` request nhưng chỉ lập **1 hóa đơn** (`INV-B-EVT-LATENCY-003`) | **Tiếp nhận tức thì 100%**, không trùng hóa đơn |
+| | **B** | Không cần sửa | `Academic B` nhận `HTTP 202` trong **`27ms`**; `Middleware` vào `RETRY_PENDING (attempts=1)`; khi hết nghẽn `Finance B` nhận `2` request nhưng chỉ lập **1 hóa đơn** (`INV-B-EVT-LATENCY-003`) | **Tiếp nhận tức thì 100%**, không trùng hóa đơn |
 | **TH4. Trạng thái Finance** *(Tắt rồi bật lại đúng cổng)* | **A** | Không xử lý được khi tắt; bật lại đúng cổng có **`0` hóa đơn** (đơn lúc tắt bị mất) | `<urlopen error timed out>` | **Từ chối hoàn toàn**, mất đơn trong lúc tắt |
-| | **B** | **Không cần sửa** (`Finance B` bật lại đúng cổng, SHA-256 config giữ nguyên: `210c56b05e6a59d2`) | Lúc tắt giữ `RETRY_PENDING (attempts=1)`; bật lại tự giao `DELIVERED` (`INV-B-EVT-OFFLINE-004`, `970,000 VND`) | **Tiếp nhận 100% trong ngưỡng retry (~50s)**; quá ngưỡng vào `DEAD_LETTER` và phát lại được |
+| | **B** | **Không cần sửa** (`Finance B` bật lại đúng cổng, SHA-256 config giữ nguyên: `58bec2e818c96373`) | Lúc tắt giữ `RETRY_PENDING (attempts=1)`; bật lại tự giao `DELIVERED` (`INV-B-EVT-OFFLINE-004`, `970,000 VND`) | **Tiếp nhận 100% trong ngưỡng retry (~50s)**; quá ngưỡng vào `DEAD_LETTER` và phát lại được |
 | **TH5, TH6 & TH6b. Ngoại lệ & Replay DLQ** | **B** | Sửa dữ liệu gửi (`TH5`) hoặc sửa config Adapter (`TH6b`) | - `courses=[]` → `HTTP 400 CONTRACT_VIOLATION`<br/>- Queue lệch schema `v1→v2` → `DEAD_LETTER (attempts=1)`<br/>- Sửa config + `POST /events/replay` → `replayed=True` → `DELIVERED` (`INV-B-EVT-DLQ-006`) | Chặn lỗi hợp đồng tại biên; cách ly lỗi xử lý và phát lại không mất đơn |
 | **TH7. Middleware sập & SQLite bền vững** | **B** | Khởi động lại `Middleware` (cùng file SQLite) | Khi `Middleware` sập: `Academic B` bị từ chối (`accepted=False`); bật lại `Middleware`: sự kiện `EVT-PERSIST-007` vẫn còn (`found=True`) và giao `DELIVERED` (`970,000 VND`) | Phụ thuộc Middleware khi tiếp nhận; hàng đợi bền vững qua restart |
 
@@ -339,7 +339,7 @@ Script [run_4_scenarios.py](file:///d:/CK_THHT/experiments/run_4_scenarios.py) c
 ![Minh chứng 5: Phát lại DEAD_LETTER bằng POST /events/replay](../evidence/screenshots/05_replay_dead_letter.png)
 
 ### 4.4. Kiểm thử tự động (`unittest`) — 14/14 PASS và Ma trận yêu cầu – kiểm thử
-Bộ kiểm thử [test_coupling_comparison.py](file:///d:/CK_THHT/tests/test_coupling_comparison.py) chạy **3 lần liên tiếp** đều đạt **14/14 OK** (`28.478s`, `30.077s`, `29.570s`; log tại [test_results.txt](file:///d:/CK_THHT/evidence/test_results.txt)):
+Bộ kiểm thử [test_coupling_comparison.py](file:///d:/CK_THHT/tests/test_coupling_comparison.py) chạy lại sau cập nhật đạt **14/14 OK** (`31.323s` trong [test_results.txt](file:///d:/CK_THHT/evidence/test_results.txt) và `29.042s` trên Windows PowerShell):
 
 | Mã YC | Yêu cầu kiểm chứng | Ca kiểm thử | Kết quả |
 |---|---|---|---|
@@ -358,7 +358,7 @@ Bộ kiểm thử [test_coupling_comparison.py](file:///d:/CK_THHT/tests/test_co
 | `R13` | 24 request đồng thời cùng `eventId` tới Finance B: `1 BILLED`, `23 IDEMPOTENT_OK` | `test_13_finance_b_concurrent_idempotency_24_requests` | **PASS** |
 | `R14` | Exponential backoff ẩn sự kiện; worker không chết khi URL thiếu `http://` hoặc non-JSON | `test_14_queue_backoff_and_worker_resilience` | **PASS** |
 
-**Minh chứng 4 — Kết quả chạy `python -m unittest discover -s tests -v` (`Ran 14 tests in 28.547s — OK`):**
+**Minh chứng 4 — Kết quả chạy `python -m unittest discover -s tests -v` (`Ran 14 tests in 29.042s — OK`):**
 ![Minh chứng 4: Kết quả unittest 14/14 PASS trên Windows PowerShell](../evidence/screenshots/04_unittest_results.png)
 
 ### 4.5. Đánh giá từng loại phụ thuộc thực tế (kể cả phần phụ thuộc còn lại ở B)

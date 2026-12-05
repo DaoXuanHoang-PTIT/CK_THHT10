@@ -22,6 +22,6 @@ test_14_queue_backoff_and_worker_resilience (test_coupling_comparison.TestCoupli
 C2, C13: Backoff an su kien trong fetch_pending(); worker khong chet khi gap URL/JSON loi. ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 29.570s
+Ran 14 tests in 31.323s
 
 OK

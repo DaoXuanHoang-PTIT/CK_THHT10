@@ -7,8 +7,8 @@
   - Phien ban B (SV002): accepted=True (HTTP 202) -> status=DELIVERED | invoice=INV-B-EVT-2026-0002 | Finance B tinh dung = 5,155,000 VND
 
 [1. TINH HUONG 1: THAY DOI DIA CHI DICH (PORT MIGRATION)]
-  - Phien ban A (Academic van goi port cu 60083): accepted=False | Loi ket noi / timeout toi http://127.0.0.1:60083/api/v1/tuition/charge: <urlopen error timed out>
-  - Phien ban B (doi finance_url trong config sang port 60103, 0 dong code): accepted=True -> status=DELIVERED | invoice=INV-B-EVT-LOC-001
+  - Phien ban A (Academic van goi port cu 56610): accepted=False | Loi ket noi / timeout toi http://127.0.0.1:56610/api/v1/tuition/charge: <urlopen error timed out>
+  - Phien ban B (doi finance_url trong config sang port 56626, 0 dong code): accepted=True -> status=DELIVERED | invoice=INV-B-EVT-LOC-001
 
 [2. TINH HUONG 2: THAY DOI CAU TRUC TRUONG DU LIEU (SCHEMA v1 -> v2)]
   - Phien ban A (Finance doi schema v2): accepted=False | HTTP 400 SCHEMA_MISMATCH
@@ -16,13 +16,13 @@
 
 [3. TINH HUONG 3: DO TRE CAO (DELAY 1.5s > TIMEOUT) & HOA DON MA / IDEMPOTENCY]
   - Phien ban A (timeout 0.6s): accepted=False | nhung sau 1.1s Finance A van lap 1 hoa don 'ma' -> gui lai (accepted=True) thanh 2 hoa don cho SV001!
-  - Phien ban B: accepted=True (HTTP 202 trong 15ms) -> RETRY_PENDING (attempts=1)
+  - Phien ban B: accepted=True (HTTP 202 trong 13ms) -> RETRY_PENDING (attempts=1)
     -> DELIVERED | invoice=INV-B-EVT-LATENCY-003 | Finance B nhan 2 requests -> 1 hoa don | lan giao cuoi=BILLED
 
 [4. TINH HUONG 4: FINANCE TAT -> BAT LAI DUNG CONG CU (SHA-256 CONFIG KHONG DOI)]
-  - Phien ban A khi Finance A tat: accepted=False | bat lai Finance A o port 60147 -> so hoa don=0 (yeu cau da mat)
-  - Phien ban B khi Finance B (port 60126) tat: accepted=True (HTTP 202) | status=RETRY_PENDING (attempts=1)
-  - Bat lai Finance B DUNG port 60126: status=DELIVERED | invoice=INV-B-EVT-OFFLINE-004 | finalTuition=970,000 VND | SHA-256 config: 3dfffa098d3b6f39 == 3dfffa098d3b6f39
+  - Phien ban A khi Finance A tat: accepted=False | bat lai Finance A o port 56663 -> so hoa don=0 (yeu cau da mat)
+  - Phien ban B khi Finance B (port 56647) tat: accepted=True (HTTP 202) | status=RETRY_PENDING (attempts=1)
+  - Bat lai Finance B DUNG port 56647: status=DELIVERED | invoice=INV-B-EVT-OFFLINE-004 | finalTuition=970,000 VND | SHA-256 config: 2f3d1bab80a1b61f == 2f3d1bab80a1b61f
 
 [5. KIEM THU NGOAI LE HOP DONG (CONTRACT VIOLATION)]
   - Gui event thieu mon hoc (courses=[]): accepted=False | HTTP 400: {"error": "CONTRACT_VIOLATION", "contract": "AcademicEnrollmentEvent_v1", "details": ["courses phai la danh sach co it nhat 1 hoc phan"]}
