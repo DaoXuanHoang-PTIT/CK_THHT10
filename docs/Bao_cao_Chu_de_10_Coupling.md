@@ -11,10 +11,10 @@
 | Thông tin nhóm thực hiện | Chi tiết |
 |---|---|
 | **Nhóm thực hiện** | `[Nhóm ...]` |
-| **Thành viên 1 (Nhóm trưởng — Đóng vai trò chính)** | `[Họ tên - MSSV]` |
+| **Thành viên 1 (Nhóm trưởng — Đóng vai trò chính)** | `[Đào Xuân Hoàng - B24DCCC124]` |
 | **Thành viên 2** | `Nguyễn Đức Minh – B24DCCC200` |
-| **Thành viên 3** | `[Họ tên - MSSV]` |
-| **Giảng viên hướng dẫn** | `[Họ tên Giảng viên]` |
+| **Thành viên 3** | `[Mai Đức Duy - MSSV]` |
+| **Giảng viên hướng dẫn** | `[Nguyễn Huy Trung]` |
 | **Repository mã nguồn** | `https://github.com/DaoXuanHoang-PTIT/CK_THHT10.git` |
 
 *Hà Nội, tháng 12/2026*
