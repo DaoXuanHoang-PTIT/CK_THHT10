@@ -31,6 +31,7 @@ class FinanceBState:
         self.lock = threading.Lock()
         self.invoices_by_event: dict[str, dict[str, Any]] = {}
         self.received_count: dict[str, int] = {}
+        self.fingerprints: dict[str, str] = {}
         with DATA_PATH.open("r", encoding="utf-8") as f:
             self.pricing = json.load(f)["finance_pricing_policy"]
 
@@ -122,7 +123,7 @@ def create_finance_b_server(
                 program_type = payload["programType"]
                 discount_code = payload["discountCode"]
                 course_items = [
-                    {"credits": int(c["credits"]), "has_lab": bool(c["hasLab"])}
+                    {"code": c.get("courseCode"), "credits": int(c["credits"]), "has_lab": bool(c["hasLab"])}
                     for c in payload["courses"]
                 ]
             else:
@@ -143,7 +144,7 @@ def create_finance_b_server(
                 program_type = payload["study_track"]
                 discount_code = payload["waiver_code"]
                 course_items = [
-                    {"credits": int(s["credit_units"]), "has_lab": bool(s["practice_lab"])}
+                    {"code": s.get("code"), "credits": int(s["credit_units"]), "has_lab": bool(s["practice_lab"])}
                     for s in payload["subjects"]
                 ]
 
@@ -176,9 +177,14 @@ def create_finance_b_server(
             discount_amount = int(round(base_tuition * discount_rate))
             final_tuition = base_tuition - discount_amount + lab_fee
 
+            fingerprint = json.dumps([student_id, program_type, discount_code, course_items], sort_keys=True)
+
             with state.lock:
                 state.received_count[tx_id] = state.received_count.get(tx_id, 0) + 1
                 existing_invoice = state.invoices_by_event.get(tx_id)
+                if existing_invoice is not None and state.fingerprints[tx_id] != fingerprint:
+                    self._send_json(409, {"error": "EVENT_ID_CONFLICT", "eventId": tx_id})
+                    return
                 if existing_invoice is not None:
                     resp_status = "IDEMPOTENT_OK"
                     resp_invoice = existing_invoice
@@ -196,6 +202,7 @@ def create_finance_b_server(
                         "internalSchemaUsed": state.schema_mode,
                     }
                     state.invoices_by_event[tx_id] = invoice
+                    state.fingerprints[tx_id] = fingerprint
                     resp_status = "BILLED"
                     resp_invoice = invoice
 

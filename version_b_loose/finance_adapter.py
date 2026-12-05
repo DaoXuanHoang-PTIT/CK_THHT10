@@ -23,6 +23,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from version_b_loose.middleware_broker import validate_canonical_event
+
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "version_b_config.json"
 
 
@@ -117,6 +119,11 @@ def create_adapter_server(
                 canonical_event = json.loads(self.rfile.read(length).decode("utf-8", errors="replace"))
             except json.JSONDecodeError as exc:
                 self._send_json(400, {"error": "INVALID_JSON", "message": str(exc)})
+                return
+
+            errors = validate_canonical_event(canonical_event)
+            if errors:
+                self._send_json(400, {"error": "CONTRACT_VIOLATION", "details": errors})
                 return
 
             cfg = cfg_ref.get_adapter_cfg()

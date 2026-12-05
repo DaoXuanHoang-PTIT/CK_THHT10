@@ -10,11 +10,11 @@
 
 | Thông tin nhóm thực hiện | Chi tiết |
 |---|---|
-| **Nhóm thực hiện** | `[Nhóm ...]` |
-| **Thành viên 1 (Nhóm trưởng — Đóng vai trò chính)** | `[Đào Xuân Hoàng - B24DCCC124]` |
+| **Nhóm thực hiện** | `Nhóm 14` |
+| **Thành viên 1 (Nhóm trưởng)** | `Đào Xuân Hoàng – B24DCCC124` |
 | **Thành viên 2** | `Nguyễn Đức Minh – B24DCCC200` |
-| **Thành viên 3** | `[Mai Đức Duy - MSSV]` |
-| **Giảng viên hướng dẫn** | `[Nguyễn Huy Trung]` |
+| **Thành viên 3** | `Mai Đức Duy – B24DCCC092` |
+| **Giảng viên hướng dẫn** | `Nguyễn Huy Trung` |
 | **Repository mã nguồn** | `https://github.com/DaoXuanHoang-PTIT/CK_THHT10.git` |
 
 *Hà Nội, tháng 12/2026*
@@ -32,6 +32,7 @@
 - [CHƯƠNG 4. THỰC NGHIỆM CÁC TÌNH HUỐNG, KIỂM THỬ VÀ ĐÁNH GIÁ PHỤ THUỘC](#chương-4-thực-nghiệm-các-tình-huống-kiểm-thử-và-đánh-giá-phụ-thuộc)
 - [CHƯƠNG 5. ĐÁNH ĐỔI (TRADE-OFFS), VẬN HÀNH VÀ GIÁM SÁT PHIÊN BẢN B](#chương-5-đánh-đổi-trade-offs-vận-hành-và-giám-sát-phiên-bản-b)
 - [TỔNG KẾT](#tổng-kết)
+- [TÀI LIỆU THAM KHẢO](#tài-liệu-tham-khảo)
 - [PHỤ LỤC A. HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY LẠI DEMO (README)](#phụ-lục-a-hướng-dẫn-cài-đặt-và-chạy-lại-demo-readme)
 - [PHỤ LỤC B. DANH MỤC MÃ NGUỒN, CẤU HÌNH VÀ HỢP ĐỒNG](#phụ-lục-b-danh-mục-mã-nguồn-cấu-hình-và-hợp-đồng)
 - [PHỤ LỤC C. DANH SÁCH MINH CHỨNG VÀ CÔNG CỤ HỖ TRỢ](#phụ-lục-c-danh-sách-minh-chứng-và-công-cụ-hỗ-trợ)
@@ -87,9 +88,9 @@ Trong hệ thống thông tin của một trường đại học (giả lập), 
 
 | Thành viên | Vai trò | Phụ trách hồ sơ | Phụ trách mã nguồn & minh chứng |
 |---|---|---|---|
-| **Thành viên 1** *(Nhóm trưởng — Đóng vai trò chính)*<br/>`[Họ tên - MSSV]` | Kiến trúc sư tích hợp & Xây dựng Phiên bản B, C | - Phần Mở đầu, Chương 1 (Lý thuyết & phản biện HTTP/Queue), Chương 3 (Thiết kế Phiên bản B & C), Chương 5 (Đánh đổi & vận hành), Tổng kết.<br/>- Hợp nhất và đối soát báo cáo. | - [enrollment_event_v1.schema.json](file:///d:/CK_THHT/contracts/enrollment_event_v1.schema.json), [version_b_config.json](file:///d:/CK_THHT/config/version_b_config.json), [version_c_config.json](file:///d:/CK_THHT/config/version_c_config.json)<br/>- [middleware_broker.py](file:///d:/CK_THHT/version_b_loose/middleware_broker.py), [finance_adapter.py](file:///d:/CK_THHT/version_b_loose/finance_adapter.py), [finance_b.py](file:///d:/CK_THHT/version_b_loose/finance_b.py), [academic_b.py](file:///d:/CK_THHT/version_b_loose/academic_b.py), [academic_c.py](file:///d:/CK_THHT/version_c_http_loose/academic_c.py)<br/>- Minh chứng #1, #3, #5 |
-| **Thành viên 2**<br/>`Nguyễn Đức Minh – B24DCCC200` | Phát triển Phiên bản A, Dữ liệu giả lập & Kiểm tra lỗi | - Chương 2 (Khảo sát dữ liệu giả lập, từ điển dữ liệu, ranh giới sở hữu), Chương 3 (3.1 Phiên bản A), Phụ lục A (`README.md`).<br/>- Rà soát chéo 20 lỗi code và 34 lỗi báo cáo. | - [mock_enrollments.json](file:///d:/CK_THHT/data/mock_enrollments.json)<br/>- [academic_a.py](file:///d:/CK_THHT/version_a_tight/academic_a.py), [finance_a.py](file:///d:/CK_THHT/version_a_tight/finance_a.py)<br/>- [README.md](file:///d:/CK_THHT/README.md) |
-| **Thành viên 3**<br/>`[Họ tên - MSSV]` | Thực nghiệm, Kiểm thử 14 ca & Bằng chứng | - Chương 4 (Kịch bản `TH0–TH8`, bảng tổng hợp, ma trận `R01–R14`), Phụ lục B & C, [Kich_ban_demo.md](file:///d:/CK_THHT/docs/Kich_ban_demo.md).<br/>- Chạy thực nghiệm trên Windows PowerShell và chụp ảnh. | - [run_4_scenarios.py](file:///d:/CK_THHT/experiments/run_4_scenarios.py), [show_adapter_and_status.py](file:///d:/CK_THHT/experiments/show_adapter_and_status.py), [show_replay_dlq.py](file:///d:/CK_THHT/experiments/show_replay_dlq.py)<br/>- [test_coupling_comparison.py](file:///d:/CK_THHT/tests/test_coupling_comparison.py)<br/>- Minh chứng #2, #2b, #4 |
+| **Thành viên 1** *(Nhóm trưởng)*<br/>`Đào Xuân Hoàng – B24DCCC124` | Kiến trúc sư tích hợp & Xây dựng Phiên bản B, C | - Phần Mở đầu, Chương 1 (Lý thuyết & phản biện HTTP/Queue), Chương 3 (Thiết kế Phiên bản B & C), Chương 5 (Đánh đổi & vận hành), Tổng kết.<br/>- Hợp nhất và đối soát báo cáo. | - [enrollment_event_v1.schema.json](file:///d:/CK_THHT/contracts/enrollment_event_v1.schema.json), [version_b_config.json](file:///d:/CK_THHT/config/version_b_config.json), [version_c_config.json](file:///d:/CK_THHT/config/version_c_config.json)<br/>- [middleware_broker.py](file:///d:/CK_THHT/version_b_loose/middleware_broker.py), [finance_adapter.py](file:///d:/CK_THHT/version_b_loose/finance_adapter.py), [finance_b.py](file:///d:/CK_THHT/version_b_loose/finance_b.py), [academic_b.py](file:///d:/CK_THHT/version_b_loose/academic_b.py), [academic_c.py](file:///d:/CK_THHT/version_c_http_loose/academic_c.py)<br/>- Minh chứng #3, #5 |
+| **Thành viên 2**<br/>`Nguyễn Đức Minh – B24DCCC200` | Phát triển Phiên bản A, Dữ liệu giả lập & Kiểm tra lỗi | - Chương 2 (Khảo sát dữ liệu giả lập, từ điển dữ liệu, ranh giới sở hữu), Chương 3 (3.1 Phiên bản A), Phụ lục A (`README.md`).<br/>- Rà soát chéo mã nguồn và báo cáo. | - [mock_enrollments.json](file:///d:/CK_THHT/data/mock_enrollments.json)<br/>- [academic_a.py](file:///d:/CK_THHT/version_a_tight/academic_a.py), [finance_a.py](file:///d:/CK_THHT/version_a_tight/finance_a.py)<br/>- [README.md](file:///d:/CK_THHT/README.md)<br/>- Minh chứng #1 |
+| **Thành viên 3**<br/>`Mai Đức Duy – B24DCCC092` | Thực nghiệm, Kiểm thử 14 ca & Bằng chứng | - Chương 4 (Kịch bản `TH0–TH8`, bảng tổng hợp, ma trận `R01–R14`), Phụ lục B & C, [Kich_ban_demo.md](file:///d:/CK_THHT/docs/Kich_ban_demo.md).<br/>- Chạy thực nghiệm trên Windows PowerShell và chụp ảnh. | - [run_4_scenarios.py](file:///d:/CK_THHT/experiments/run_4_scenarios.py), [show_adapter_and_status.py](file:///d:/CK_THHT/experiments/show_adapter_and_status.py), [show_replay_dlq.py](file:///d:/CK_THHT/experiments/show_replay_dlq.py)<br/>- [test_coupling_comparison.py](file:///d:/CK_THHT/tests/test_coupling_comparison.py)<br/>- Minh chứng #2, #2b, #4 |
 
 ### 7. Tổng quan hệ thống thử nghiệm
 
@@ -108,8 +109,8 @@ Trong hệ thống thông tin của một trường đại học (giả lập), 
 ## CHƯƠNG 1. CƠ SỞ LÝ THUYẾT VỀ COUPLING, COHESION VÀ CÁC CHIỀU PHỤ THUỘC
 
 ### 1.1. Coupling và Cohesion
-- **Coupling (Liên kết phụ thuộc)**: Mức độ mà một thành phần biết và phụ thuộc vào chi tiết nội bộ của thành phần khác. Coupling càng chặt (*Tight Coupling*), thay đổi ở một bên càng dễ gây đứt gãy dây chuyền ở bên kia.
-- **Cohesion (Tính gắn kết nội bộ)**: Mức độ các trách nhiệm bên trong một thành phần phục vụ đúng một mục tiêu nghiệp vụ. Đánh giá từng thành phần trong dự án:
+- **Coupling (Liên kết phụ thuộc)**: Mức độ mà một thành phần biết và phụ thuộc vào chi tiết nội bộ của thành phần khác. Coupling càng chặt (*Tight Coupling*), thay đổi ở một bên càng dễ gây đứt gãy dây chuyền ở bên kia \[1\], \[2\].
+- **Cohesion (Tính gắn kết nội bộ)**: Mức độ các trách nhiệm bên trong một thành phần phục vụ đúng một mục tiêu nghiệp vụ. Đánh giá từng thành phần trong dự án \[1\], \[2\]:
   - **`Academic A` có Cohesion thấp**: Ngoài nhiệm vụ đăng ký học phần, `Academic A` còn ôm công thức tính tiền `480,000đ/tín chỉ` của `Finance` và tự đóng gói cấu trúc trường nội bộ `v1`.
   - **`Finance B` có Cohesion cao**: Sở hữu trọn vẹn chính sách đơn giá, phí thực hành, tỷ lệ miễn giảm, kiểm tra mã chính sách hợp lệ và lưu hóa đơn idempotent.
   - **`Finance Adapter` và `Middleware Broker` đạt Cohesion cao (đơn trách nhiệm)**: `Adapter` chỉ làm nhiệm vụ ánh xạ schema (`v1 ↔ v2`); `Middleware Broker` chỉ làm nhiệm vụ kiểm tra hợp đồng, lưu hàng đợi store-and-forward (SQLite), retry và chuyển `DEAD_LETTER`.
@@ -127,10 +128,10 @@ Trong hệ thống thông tin của một trường đại học (giả lập), 
 ### 1.3. Ảnh hưởng đến thay đổi, bảo trì và mở rộng
 - **Thay đổi (Changeability)**: Ở Phiên bản A, đổi cổng mạng hay đổi tên một trường JSON buộc phải sửa code và triển khai lại `Academic A`. Ở Phiên bản B, đổi cổng chỉ sửa cấu hình JSON; đổi schema nội bộ `Finance B` chỉ sửa `Adapter`.
 - **Bảo trì (Maintainability)**: Khi quy tắc giá bị sao chép sang `Academic A`, biểu phí mới gây sai lệch số tiền âm thầm (`3,360,000` vs `5,155,000 VND`).
-- **Mở rộng (Extensibility)**: Hiện tại `Middleware Broker` mới chuyển tiếp tới một đích duy nhất (`adapter_url`), chưa cài đặt publish/subscribe. **Nếu mở rộng Middleware thành nhiều subscriber (pub/sub), một dịch vụ mới như `Notification` có thể nhận bản sao sự kiện mà không cần sửa mã nguồn `Academic B`**.
+- **Mở rộng (Extensibility)**: Hiện tại `Middleware Broker` mới chuyển tiếp tới một đích duy nhất (`adapter_url`), chưa cài đặt publish/subscribe. **Nếu mở rộng Middleware thành nhiều subscriber (pub/sub), một dịch vụ mới như `Notification` có thể nhận bản sao sự kiện mà không cần sửa mã nguồn `Academic B`** \[3\], \[4\].
 
 ### 1.4. Phân tích phản biện: Không kết luận HTTP luôn chặt và Message Queue luôn lỏng
-Mức độ Coupling không tự động quyết định bởi giao thức truyền tải mà bởi **cách thiết kế hợp đồng, cấu hình và ranh giới nghiệp vụ**:
+Mức độ Coupling không tự động quyết định bởi giao thức truyền tải mà bởi **cách thiết kế hợp đồng, cấu hình và ranh giới nghiệp vụ** \[3\], \[4\]:
 
 | Giao thức / Cơ chế | Thiết kế Tight Coupling | Thiết kế Loose Coupling |
 |---|---|---|
@@ -156,7 +157,7 @@ Toàn bộ dữ liệu thử nghiệm lưu tại [mock_enrollments.json](file://
 
 ### 2.2. Từ điển dữ liệu và khóa liên kết
 
-**Hợp đồng `AcademicEnrollmentEvent_v1`** ([enrollment_event_v1.schema.json](file:///d:/CK_THHT/contracts/enrollment_event_v1.schema.json)):
+**Hợp đồng `AcademicEnrollmentEvent_v1`** ([enrollment_event_v1.schema.json](file:///d:/CK_THHT/contracts/enrollment_event_v1.schema.json)) \[7\]:
 
 | Trường | Kiểu | Bắt buộc | Ý nghĩa & Ràng buộc thực tế |
 |---|---|---|---|
@@ -237,7 +238,7 @@ sequenceDiagram
     Note over F: Finance B đang nghẽn (delay 1.5s) hoặc tắt (Offline)
     A->>M: POST /events/enrollment (Canonical v1)
     M->>M: Validate Contract v1 & INSERT status='QUEUED'
-    M-->>A: HTTP 202 Accepted (~15ms)
+    M-->>A: HTTP 202 Accepted (~26ms)
 
     loop Backoff Retry (0.3s x 2^(n-1), tối đa 10s, max_retries=10)
         M->>D: POST /adapter/charge
@@ -272,14 +273,14 @@ Hàm `transform_canonical_to_internal` trong [finance_adapter.py](file:///d:/CK_
 | `courses[].credits` | `subjects[].credit_units` | Ép kiểu `int` |
 | `courses[].hasLab` | `subjects[].practice_lab` | Ép kiểu `bool` |
 
-*(Ghi chú bảo vệ: Đề bài yêu cầu thử thay đổi cấu trúc một trường dữ liệu; `schema v2` trong dự án đổi cả 5 trường ở mức nặng hơn đề yêu cầu — ngay cả khi chỉ đổi 1 trường, Phiên bản A vẫn hỏng với `HTTP 400`, còn Phiên bản B vẫn chỉ cần sửa Adapter.)*
+*(Ghi chú: Đề bài yêu cầu thử thay đổi cấu trúc một trường dữ liệu; `schema v2` trong dự án đổi cả 5 trường ở mức nặng hơn đề yêu cầu — ngay cả khi chỉ đổi 1 trường, Phiên bản A vẫn hỏng với `HTTP 400`, còn Phiên bản B vẫn chỉ cần sửa Adapter.)*
 
 ### 3.4. Xử lý ngoại lệ, Backoff Retry, Idempotency và Dead-Letter Queue
 1. **Kiểm tra hợp đồng tại biên (`CONTRACT_VIOLATION`)**: `validate_canonical_event()` kiểm tra chặt kiểu dữ liệu (từ chối body không phải JSON object, `courses` rỗng hoặc phần tử không phải object, `credits` là `bool` như `true`, `courseCode` là số) và trả ngay `HTTP 400`.
-2. **Xung đột `eventId` (`EVENT_ID_CONFLICT`)**: Nếu gửi trùng `eventId` với payload giống hệt, Middleware trả `HTTP 202 (created=false)`; nếu gửi trùng `eventId` nhưng **khác nội dung**, Middleware chặn với **`HTTP 409 EVENT_ID_CONFLICT`** (chống mất đơn âm thầm).
+2. **Xung đột `eventId` (`EVENT_ID_CONFLICT`)**: Nếu gửi trùng `eventId` với payload giống hệt, Middleware trả `HTTP 202 (created=false)`; nếu gửi trùng `eventId` nhưng **khác nội dung**, Middleware chặn với **`HTTP 409 EVENT_ID_CONFLICT`** (chống mất đơn âm thầm) \[6\].
 3. **Exponential Backoff & Dead-Letter (`DEAD_LETTER` + `/events/replay`)**: Khi lỗi tạm thời (`503`, timeout), `next_attempt_at` tăng dần (`0.3 → 0.6 → 1.2 → 2.4 → 4.8 → 9.6 → 10s`, `max_retries=10`, chịu gián đoạn ~`50s`). Khi quá `max_retries` hoặc gặp `HTTP 400` (`INTERNAL_SCHEMA_MISMATCH`, `UNKNOWN_DISCOUNT_CODE`), sự kiện chuyển sang `DEAD_LETTER` với **đúng số `attempts` thực tế** (vd `attempts=1` ở lỗi 400) và có thể phát lại qua `POST /events/replay?eventId=...`.
 4. **Độ bền luồng Worker (`worker_alive`)**: `_deliver_one` và `_worker_loop` bắt mọi `Exception` (kể cả `ValueError` khi thiếu `http://` hoặc `JSONDecodeError` khi phản hồi không phải JSON), ghi `last_error` (`ADAPTER_URL_MISSING` nếu URL rỗng) mà **không bao giờ làm chết worker thread**; `/health` báo `"worker_alive": true`.
-5. **Idempotency nguyên tử tại Finance B**: Trong `with state.lock:`, `Finance B` tăng `received_count[tx_id]`, kiểm tra `invoices_by_event` và tạo hóa đơn `INV-B-{tx_id}` trong cùng khối khóa, trả `BILLED` lần đầu và `IDEMPOTENT_OK` cho mọi request trùng/retry.
+5. **Idempotency nguyên tử tại Finance B**: Trong `with state.lock:`, `Finance B` tăng `received_count[tx_id]`, kiểm tra `invoices_by_event` và tạo hóa đơn `INV-B-{tx_id}` trong cùng khối khóa, trả `BILLED` lần đầu và `IDEMPOTENT_OK` cho mọi request trùng/retry \[3\], \[5\].
 
 ---
 
@@ -305,9 +306,9 @@ Script [run_4_scenarios.py](file:///d:/CK_THHT/experiments/run_4_scenarios.py) c
 | **TH2. Đổi cấu trúc trường dữ liệu** *(`v1 → v2`)* | **A** | Sửa mã nguồn `academic_a.py` để đổi tên trường | `HTTP 400 SCHEMA_MISMATCH` | **Không tiếp nhận** (`accepted=False`) |
 | | **B** | Sửa `finance_adapter.py` (ánh xạ `v2`) + `config`; `Academic B` và `Middleware`: **0 dòng** | Không lỗi ở `Academic B`/`Middleware`; xuất `INV-B-EVT-SCHEMA-002` (`schema=v2`) | **Tiếp nhận & xử lý bình thường** (`2,650,000 VND`) |
 | **TH3. Độ trễ phản hồi cao** *(`1.5s > 0.6s`)* | **A** | Không khắc phục được ở mô hình đồng bộ hiện tại | `Academic A` timeout (`accepted=False`), nhưng **Finance A vẫn lập 1 hóa đơn "ma"**; gửi lại thành **2 hóa đơn** cho `SV001` | **Báo lỗi cho người dùng nhưng dữ liệu vẫn bị ghi 2 lần** |
-| | **B** | Không cần sửa | `Academic B` nhận `HTTP 202` trong **`15ms`**; `Middleware` vào `RETRY_PENDING (attempts=1)`; khi hết nghẽn `Finance B` nhận `2` request nhưng chỉ lập **1 hóa đơn** (`INV-B-EVT-LATENCY-003`) | **Tiếp nhận tức thì 100%**, không trùng hóa đơn |
+| | **B** | Không cần sửa | `Academic B` nhận `HTTP 202` trong **`26ms`**; `Middleware` vào `RETRY_PENDING (attempts=1)`; khi hết nghẽn `Finance B` nhận `2` request nhưng chỉ lập **1 hóa đơn** (`INV-B-EVT-LATENCY-003`) | **Tiếp nhận tức thì 100%**, không trùng hóa đơn |
 | **TH4. Trạng thái Finance** *(Tắt rồi bật lại đúng cổng)* | **A** | Không xử lý được khi tắt; bật lại đúng cổng có **`0` hóa đơn** (đơn lúc tắt bị mất) | `<urlopen error timed out>` | **Từ chối hoàn toàn**, mất đơn trong lúc tắt |
-| | **B** | **Không cần sửa** (`Finance B` bật lại đúng cổng, SHA-256 config giữ nguyên: `3dfffa098d3b6f39`) | Lúc tắt giữ `RETRY_PENDING (attempts=1)`; bật lại tự giao `DELIVERED` (`INV-B-EVT-OFFLINE-004`, `970,000 VND`) | **Tiếp nhận 100% trong ngưỡng retry (~50s)**; quá ngưỡng vào `DEAD_LETTER` và phát lại được |
+| | **B** | **Không cần sửa** (`Finance B` bật lại đúng cổng, SHA-256 config giữ nguyên: `210c56b05e6a59d2`) | Lúc tắt giữ `RETRY_PENDING (attempts=1)`; bật lại tự giao `DELIVERED` (`INV-B-EVT-OFFLINE-004`, `970,000 VND`) | **Tiếp nhận 100% trong ngưỡng retry (~50s)**; quá ngưỡng vào `DEAD_LETTER` và phát lại được |
 | **TH5, TH6 & TH6b. Ngoại lệ & Replay DLQ** | **B** | Sửa dữ liệu gửi (`TH5`) hoặc sửa config Adapter (`TH6b`) | - `courses=[]` → `HTTP 400 CONTRACT_VIOLATION`<br/>- Queue lệch schema `v1→v2` → `DEAD_LETTER (attempts=1)`<br/>- Sửa config + `POST /events/replay` → `replayed=True` → `DELIVERED` (`INV-B-EVT-DLQ-006`) | Chặn lỗi hợp đồng tại biên; cách ly lỗi xử lý và phát lại không mất đơn |
 | **TH7. Middleware sập & SQLite bền vững** | **B** | Khởi động lại `Middleware` (cùng file SQLite) | Khi `Middleware` sập: `Academic B` bị từ chối (`accepted=False`); bật lại `Middleware`: sự kiện `EVT-PERSIST-007` vẫn còn (`found=True`) và giao `DELIVERED` (`970,000 VND`) | Phụ thuộc Middleware khi tiếp nhận; hàng đợi bền vững qua restart |
 
@@ -322,6 +323,8 @@ Script [run_4_scenarios.py](file:///d:/CK_THHT/experiments/run_4_scenarios.py) c
 | **Finance tắt rồi bật** | Lỗi, mất yêu cầu | Lỗi (`HTTP 503`), mất yêu cầu | **`HTTP 202`; tự `DELIVERED` khi bật lại** |
 
 ### 4.3. Bằng chứng thực nghiệm trực tiếp trên Windows PowerShell
+*Cổng động, thời gian phản hồi và mã SHA-256 thay đổi theo từng lần chạy; các giá trị trích trong báo cáo lấy theo ảnh Minh chứng 2.*
+
 
 **Minh chứng 2 — Kết quả chạy `python experiments\run_4_scenarios.py` (`TH0–TH8`):**
 ![Minh chứng 2: Thực nghiệm TH0-TH8 Phiên bản A vs C vs B](../evidence/screenshots/02_4_scenarios_comparison.png)
@@ -344,7 +347,7 @@ Bộ kiểm thử [test_coupling_comparison.py](file:///d:/CK_THHT/tests/test_co
 | `R02` | Đổi địa chỉ đích làm gãy A, B vẫn chạy qua config | `test_02_location_change_breaks_a_but_not_b` | **PASS** |
 | `R03` | Đổi schema `v2` làm gãy A (`400`), Adapter cô lập B | `test_03_schema_change_breaks_a_but_adapter_isolates_b` | **PASS** |
 | `R04` | Độ trễ cao làm timeout A; B vào `RETRY_PENDING` rồi `DELIVERED` (`attempts >= 2`) | `test_04_high_latency_rejects_a_but_b_accepts_and_recovers` | **PASS** |
-| `R05` | Finance B bật lại đúng cổng + 4 lỗ hổng JSON Schema (`400`) + `409 EVENT_ID_CONFLICT` | `test_05_finance_offline_same_port_and_contract_validation` | **PASS** |
+| `R05` | Finance B bật lại đúng cổng + 4 trường hợp vi phạm JSON Schema (`400`) + `409 EVENT_ID_CONFLICT` | `test_05_finance_offline_same_port_and_contract_validation` | **PASS** |
 | `R06` | Queue lệch schema & mã miễn giảm sai (`HOC_BONG30`) → `DEAD_LETTER` | `test_06_queue_with_tight_schema_and_unknown_discount_dead_letter` | **PASS** |
 | `R07` | Finance A chậm tạo hóa đơn "ma", gửi lại thành 2 hóa đơn | `test_07_version_a_ghost_invoice_and_duplicate_on_retry` | **PASS** |
 | `R08` | Finance B chậm: `received_count >= 2` nhưng chỉ 1 hóa đơn | `test_08_version_b_slow_finance_delivers_once_with_idempotency` | **PASS** |
@@ -378,7 +381,7 @@ Loose Coupling không xóa bỏ hoàn toàn mọi phụ thuộc mà **chuyển d
 
 ### 5.2. Đánh đổi về tính nhất quán dữ liệu (Consistency)
 - **Phiên bản A**: **Chỉ nhất quán khi gọi thành công**. Khi xảy ra timeout, `Academic A` không biết `Finance A` đã ghi hóa đơn hay chưa; thực nghiệm `TH3` (`test_07`) chứng minh `Academic A` báo lỗi cho sinh viên nhưng `Finance A` vẫn lập `1` hóa đơn "ma", và vì không có `eventId` nên khi sinh viên bấm gửi lại sẽ bị **tính tiền 2 lần**.
-- **Phiên bản B**: Chấp nhận **nhất quán cuối cùng (Eventual Consistency)**: khi `Academic B` nhận `HTTP 202`, trạng thái tạm là `QUEUED`/`RETRY_PENDING` (giao diện hiển thị *"Đang cập nhật học phí"* qua `get_enrollment_status`), và chỉ chuyển `DELIVERED` khi Worker giao xong. Do có retry lặp lại, **bắt buộc phải cài đặt Idempotency** theo `eventId` tại `Finance B` (đã chứng minh trong `TH3` và `test_13` với 24 luồng đồng thời chỉ sinh 1 hóa đơn `BILLED`, 23 phản hồi `IDEMPOTENT_OK`).
+- **Phiên bản B**: Chấp nhận **nhất quán cuối cùng (Eventual Consistency)**: khi `Academic B` nhận `HTTP 202`, trạng thái tạm là `QUEUED`/`RETRY_PENDING` (giao diện hiển thị *"Đang cập nhật học phí"* qua `get_enrollment_status`), và chỉ chuyển `DELIVERED` khi Worker giao xong. Do có retry lặp lại, **bắt buộc phải cài đặt Idempotency** theo `eventId` tại `Finance B` (đã chứng minh trong `TH3` và `test_13` với 24 luồng đồng thời chỉ sinh 1 hóa đơn `BILLED`, 23 phản hồi `IDEMPOTENT_OK`) \[5\].
 
 ### 5.3. Khuyến nghị áp dụng thực tế
 - **Dùng mô hình đơn giản hơn (như Phiên bản C)**: Khi hệ thống ít biến động về độ trễ, bắt buộc có kết quả tài chính tức thì, nhưng vẫn cần tách cấu hình, hợp đồng dữ liệu và công thức tính tiền.
@@ -407,7 +410,138 @@ Loose Coupling không xóa bỏ hoàn toàn mọi phụ thuộc mà **chuyển d
 
 ---
 
+## TÀI LIỆU THAM KHẢO
+
+\[1\] W. P. Stevens, G. J. Myers, L. L. Constantine, “Structured design”, *IBM Systems Journal*, vol. 13, no. 2, pp. 115–139, 1974.
+
+\[2\] E. Yourdon, L. L. Constantine, *Structured Design: Fundamentals of a Discipline of Computer Program and Systems Design*. Prentice-Hall, 1979.
+
+\[3\] G. Hohpe, B. Woolf, *Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions*. Addison-Wesley, 2003.
+
+\[4\] S. Newman, *Building Microservices*, 2nd ed. O’Reilly Media, 2021.
+
+\[5\] M. Kleppmann, *Designing Data-Intensive Applications*. O’Reilly Media, 2017.
+
+\[6\] R. Fielding, M. Nottingham, J. Reschke, *HTTP Semantics*, RFC 9110, IETF, 2022. https://www.rfc-editor.org/rfc/rfc9110
+
+\[7\] JSON Schema, *Draft 2020-12 Specification*. https://json-schema.org/draft/2020-12
+
+\[8\] Python Software Foundation, *The Python Standard Library: http.server, urllib.request, sqlite3, unittest*. https://docs.python.org/3/library/
+
+---
+
 ## PHỤ LỤC A. HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY LẠI DEMO (README)
+
+### A.1. Yêu cầu môi trường và tải mã nguồn
+
+Python 3.10 trở lên (đã kiểm thử trên Python 3.13.0), chỉ dùng thư viện chuẩn \[8\], không cần cài thư viện ngoài. Các lệnh dưới đây dùng Windows PowerShell và chạy tại thư mục gốc của repository.
+
+```powershell
+git clone https://github.com/DaoXuanHoang-PTIT/CK_THHT10.git
+cd CK_THHT10
+```
+
+### A.2. Chạy toàn bộ thực nghiệm và kiểm thử
+
+Chạy kịch bản TH0–TH8, lưu log UTF-8 rồi hiển thị lại chính log đó (khi chụp ảnh minh chứng, chụp từ kết quả hiển thị này để ảnh và log thuộc cùng một lần chạy):
+
+```powershell
+python experiments\run_4_scenarios.py | Out-File -Encoding utf8 evidence\scenario_results.txt
+Get-Content -Encoding utf8 evidence\scenario_results.txt
+```
+
+Tái lập chuyển đổi dữ liệu tại Adapter và phát lại DEAD_LETTER:
+
+```powershell
+python experiments\show_adapter_and_status.py
+python experiments\show_replay_dlq.py
+```
+
+Chạy bộ kiểm thử 14 ca và lưu log:
+
+```powershell
+python -m unittest discover -s tests -v 2>&1 | Out-File -Encoding utf8 evidence\test_results.txt
+Get-Content -Encoding utf8 evidence\test_results.txt
+```
+
+### A.3. Chạy tách riêng Phiên bản A (2 terminal)
+
+Terminal 1 – Finance A:
+
+```powershell
+python version_a_tight\finance_a.py --port 8101 --schema-mode v1 --delay 0.0
+```
+
+Terminal 2 – Academic A gửi đăng ký:
+
+```powershell
+python -c "import json; from version_a_tight.academic_a import submit_enrollment_tight; d=json.load(open('data/mock_enrollments.json'))['sample_enrollments'][0]; print(submit_enrollment_tight(d))"
+```
+
+### A.4. Chạy tách riêng Phiên bản B (4 terminal)
+
+Terminal 1 – Finance B:
+
+```powershell
+python version_b_loose\finance_b.py --port 8202 --schema-mode v1 --delay 0.0
+```
+
+Terminal 2 – Finance Adapter:
+
+```powershell
+python version_b_loose\finance_adapter.py
+```
+
+Terminal 3 – Middleware Broker:
+
+```powershell
+python version_b_loose\middleware_broker.py
+```
+
+Terminal 4 – Academic B gửi sự kiện và tra trạng thái:
+
+```powershell
+python -c "import json, time; from version_b_loose.academic_b import submit_enrollment_loose, get_enrollment_status; d=json.load(open('data/mock_enrollments.json'))['sample_enrollments'][0]; print(submit_enrollment_loose(d)); time.sleep(1); print(get_enrollment_status(d['eventId']))"
+```
+
+Khi sự kiện ở trạng thái DEAD_LETTER, sau khi khắc phục nguyên nhân thì phát lại bằng lệnh:
+
+```powershell
+Invoke-RestMethod -Method Post "http://127.0.0.1:8200/events/replay?eventId=EVT-2026-0001"
+```
+
+Mô phỏng Finance B phản hồi chậm (đặt lại sec=0.0 để khôi phục):
+
+```powershell
+Invoke-RestMethod -Method Post "http://127.0.0.1:8202/admin/delay?sec=2.0"
+```
+
+### A.5. Chạy tách riêng Phiên bản C (3 terminal)
+
+Terminal 1 – Finance B:
+
+```powershell
+python version_b_loose\finance_b.py --port 8302 --schema-mode v1
+```
+
+Terminal 2 – Finance Adapter dùng cấu hình C:
+
+```powershell
+python version_b_loose\finance_adapter.py --config config\version_c_config.json
+```
+
+Terminal 3 – Academic C gửi đăng ký:
+
+```powershell
+python -c "import json; from version_c_http_loose.academic_c import submit_enrollment_http_loose; d=json.load(open('data/mock_enrollments.json'))['sample_enrollments'][1]; print(submit_enrollment_http_loose(d))"
+```
+
+### A.6. Lưu ý khi chạy lại
+
+- Dừng server bằng Ctrl+C. Trước khi chạy lại demo Phiên bản B từ đầu, dừng Middleware rồi xóa hàng đợi cũ bằng lệnh Remove-Item data\middleware_queue.db -ErrorAction SilentlyContinue.
+- Muốn đổi địa chỉ đích hoặc schema nội bộ, sửa finance_url hoặc target_internal_schema trong config\version_b_config.json; Finance B phải chạy đúng cổng và --schema-mode tương ứng.
+- Finance A và Finance B lưu hóa đơn trong bộ nhớ, khởi động lại sẽ mất dữ liệu hóa đơn và khóa chống trùng.
+- Cổng động, thời gian phản hồi và mã SHA-256 trong kết quả thực nghiệm thay đổi theo từng lần chạy.
 
 Chi tiết toàn bộ lệnh cài đặt, chạy 1 lệnh, chạy 4 terminal tách biệt, bảng 14 test và mục Giới hạn đã biết xem tại [README.md](file:///d:/CK_THHT/README.md).
 
@@ -433,15 +567,15 @@ Chi tiết toàn bộ lệnh cài đặt, chạy 1 lệnh, chạy 4 terminal tá
 
 | # | Minh chứng | Chương | Phụ trách | Trạng thái |
 |---|---|---|---|---|
-| 1 | `01_contract_and_config.png` — Cấu hình ngoài & `Canonical v1` | Chương 2 | Thành viên 1 | `[x]` |
+| 1 | `01_contract_and_config.png` — Cấu hình ngoài & `Canonical v1` | Chương 2 | Thành viên 2 | `[x]` |
 | 2 | `02_4_scenarios_comparison.png` & `02b_summary_table_acb.png` — Thực nghiệm `TH0–TH8` & Bảng A/C/B | Chương 4 | Thành viên 3 | `[x]` |
 | 3 | `03_adapter_and_queue_status.png` — Chuyển đổi `v1→v2` & `GET /events/status` (`attempts: 1`) | Chương 4, 5 | Thành viên 1 | `[x]` |
 | 4 | `04_unittest_results.png` — Bộ kiểm thử tự động `14/14 OK` | Chương 4 | Thành viên 3 | `[x]` |
 | 5 | `05_replay_dead_letter.png` — Phát lại `DEAD_LETTER` bằng `POST /events/replay` | Chương 4, 5 | Thành viên 1 | `[x]` |
 | 6 | Log UTF-8 [scenario_results.txt](file:///d:/CK_THHT/evidence/scenario_results.txt) và [test_results.txt](file:///d:/CK_THHT/evidence/test_results.txt) | Chương 4 | Thành viên 3 | `[x]` |
 
-**Công cụ AI hỗ trợ đã sử dụng**: Nhóm sử dụng trợ lý AI lập trình để hỗ trợ thiết kế kịch bản đối chứng A/C/B, sinh khung mã Python cho các phiên bản và bộ kiểm thử `unittest`, và rà soát trình bày báo cáo; toàn bộ mã nguồn, 20 hạng mục sửa lỗi (`C1–C20`), kết quả chạy thực tế và ảnh chụp màn hình đều đã được nhóm tự kiểm tra trực tiếp.
+**Công cụ AI hỗ trợ đã sử dụng**: Nhóm sử dụng trợ lý AI lập trình để hỗ trợ thiết kế kịch bản đối chứng A/C/B, sinh khung mã Python cho các phiên bản và bộ kiểm thử `unittest`, và rà soát trình bày báo cáo; toàn bộ mã nguồn, kết quả chạy thực tế và ảnh chụp màn hình đều đã được nhóm tự kiểm tra trực tiếp.
 
 ---
 *Hà Nội, ngày 05 tháng 12 năm 2026*  
-**Đại diện nhóm thực hiện** *(Nhóm trưởng)*: `[Họ tên - MSSV]`
+**Đại diện nhóm thực hiện** *(Nhóm trưởng)*: `Đào Xuân Hoàng – B24DCCC124`
