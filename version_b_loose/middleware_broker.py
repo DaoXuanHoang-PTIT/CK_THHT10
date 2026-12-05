@@ -1,11 +1,14 @@
-"""Phien ban B - Middleware Broker (Outbox Queue + Retry + Dead-Letter).
+"""Phien ban B - Middleware Broker (Store-and-Forward Queue + Retry + Dead-Letter).
+
+Luu y: Day la hang doi store-and-forward nam trong Middleware, khong phai
+Transactional Outbox (von nam trong CSDL cua ben gui Academic).
 
 Cung cap hang doi luu tru ben vung (SQLite) giua Academic B va Finance Adapter:
 - Kiem tra Canonical Contract v1 khi tiep nhan su kien (POST /events/enrollment).
 - Tra HTTP 202 Accepted ngay lap tuc (giam Temporal Coupling).
 - Worker nen gui sang Finance Adapter; neu Finance cham hoac offline, su kien duoc
-  giu lai hang doi (RETRY_PENDING) va tu dong gui lai khi Finance san sang (Eventual Consistency).
-- Ho tro Dead-Letter Queue (DEAD_LETTER) khi vuot qua so lan thu hoac loi hop dong vinh vien.
+  giu lai hang doi (RETRY_PENDING) va thu lai theo exponential backoff.
+- Ho tro Dead-Letter Queue (DEAD_LETTER) va API phat lai (POST /events/replay).
 """
 
 from __future__ import annotations
@@ -31,24 +34,34 @@ if str(PROJECT_ROOT) not in sys.path:
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "version_b_config.json"
 
 
-def validate_canonical_event(event: dict[str, Any]) -> list[str]:
+def validate_canonical_event(event: Any) -> list[str]:
     """Kiem tra hop dong Canonical Message Contract v1."""
+    if not isinstance(event, dict):
+        return ["Payload phai la JSON object (dict)"]
+
     errors: list[str] = []
     if event.get("schemaVersion") != "1.0":
         errors.append("schemaVersion phai la '1.0'")
     for req in ("eventId", "studentId", "studentName", "programType", "discountCode", "semester"):
-        if not isinstance(event.get(req), str) or not event[req].strip():
+        val = event.get(req)
+        if not isinstance(val, str) or not val.strip():
             errors.append(f"Thieu hoac rong truong '{req}'")
     if event.get("programType") not in ("CHINH_QUY", "CHAT_LUONG_CAO"):
         errors.append("programType khong hop le")
+
     courses = event.get("courses")
     if not isinstance(courses, list) or len(courses) == 0:
         errors.append("courses phai la danh sach co it nhat 1 hoc phan")
     else:
         for idx, c in enumerate(courses):
-            if not isinstance(c, dict) or not c.get("courseCode"):
-                errors.append(f"courses[{idx}] thieu courseCode")
-            if not isinstance(c.get("credits"), int) or c["credits"] <= 0:
+            if not isinstance(c, dict):
+                errors.append(f"courses[{idx}] phai la JSON object")
+                continue
+            ccode = c.get("courseCode")
+            if not isinstance(ccode, str) or not ccode.strip():
+                errors.append(f"courses[{idx}].courseCode phai la chuoi khac rong")
+            credits = c.get("credits")
+            if isinstance(credits, bool) or not isinstance(credits, int) or credits <= 0:
                 errors.append(f"courses[{idx}].credits phai la so nguyen duong")
             if not isinstance(c.get("hasLab"), bool):
                 errors.append(f"courses[{idx}].hasLab phai la boolean")
@@ -73,43 +86,73 @@ class PersistentEventQueue:
                     last_error TEXT DEFAULT '',
                     result_json TEXT DEFAULT '',
                     created_at REAL NOT NULL,
-                    updated_at REAL NOT NULL
+                    updated_at REAL NOT NULL,
+                    next_attempt_at REAL NOT NULL DEFAULT 0
                 )
                 """
             )
+            cols = {
+                row["name"]
+                for row in self.conn.execute("PRAGMA table_info(events)").fetchall()
+            }
+            if "next_attempt_at" not in cols:
+                self.conn.execute(
+                    "ALTER TABLE events ADD COLUMN next_attempt_at REAL NOT NULL DEFAULT 0"
+                )
             self.conn.commit()
 
     def enqueue(self, event: dict[str, Any]) -> tuple[str, bool]:
-        """Dua su kien vao hang doi (idempotent theo eventId)."""
+        """Dua su kien vao hang doi (idempotent theo eventId, phat hien conflict neu khac payload)."""
         event_id = event["eventId"]
+        canonical_payload = json.dumps(event, ensure_ascii=False, sort_keys=True)
         now = time.time()
         with self.lock:
             existing = self.conn.execute(
-                "SELECT status FROM events WHERE event_id = ?", (event_id,)
+                "SELECT status, payload_json FROM events WHERE event_id = ?", (event_id,)
             ).fetchone()
             if existing is not None:
+                try:
+                    stored_canonical = json.dumps(
+                        json.loads(existing["payload_json"]), ensure_ascii=False, sort_keys=True
+                    )
+                except json.JSONDecodeError:
+                    stored_canonical = str(existing["payload_json"])
+                if stored_canonical != canonical_payload:
+                    return "CONFLICT", False
                 return str(existing["status"]), False
             self.conn.execute(
                 """
-                INSERT INTO events (event_id, payload_json, status, attempts, created_at, updated_at)
-                VALUES (?, ?, 'QUEUED', 0, ?, ?)
+                INSERT INTO events (
+                    event_id, payload_json, status, attempts, created_at, updated_at, next_attempt_at
+                )
+                VALUES (?, ?, 'QUEUED', 0, ?, ?, ?)
                 """,
-                (event_id, json.dumps(event, ensure_ascii=False), now, now),
+                (event_id, canonical_payload, now, now, now),
             )
             self.conn.commit()
             return "QUEUED", True
 
     def fetch_pending(self) -> list[dict[str, Any]]:
+        now = time.time()
         with self.lock:
             rows = self.conn.execute(
                 """
                 SELECT event_id, payload_json, status, attempts
                 FROM events
-                WHERE status IN ('QUEUED', 'RETRY_PENDING')
+                WHERE status IN ('QUEUED', 'RETRY_PENDING') AND next_attempt_at <= ?
                 ORDER BY created_at ASC
-                """
+                """,
+                (now,),
             ).fetchall()
             return [dict(r) for r in rows]
+
+    def set_last_error(self, event_id: str, error: str) -> None:
+        with self.lock:
+            self.conn.execute(
+                "UPDATE events SET last_error = ?, updated_at = ? WHERE event_id = ?",
+                (error, time.time(), event_id),
+            )
+            self.conn.commit()
 
     def mark_delivered(self, event_id: str, attempts: int, result: dict[str, Any]) -> None:
         with self.lock:
@@ -123,21 +166,63 @@ class PersistentEventQueue:
             )
             self.conn.commit()
 
-    def mark_retry_or_dead(
-        self, event_id: str, attempts: int, error: str, max_retries: int
-    ) -> str:
-        new_status = "DEAD_LETTER" if attempts >= max_retries else "RETRY_PENDING"
+    def mark_dead(self, event_id: str, attempts: int, error: str) -> str:
         with self.lock:
             self.conn.execute(
                 """
                 UPDATE events
-                SET status = ?, attempts = ?, last_error = ?, updated_at = ?
+                SET status = 'DEAD_LETTER', attempts = ?, last_error = ?, updated_at = ?, next_attempt_at = 0
                 WHERE event_id = ?
                 """,
-                (new_status, attempts, error, time.time(), event_id),
+                (attempts, error, time.time(), event_id),
+            )
+            self.conn.commit()
+        return "DEAD_LETTER"
+
+    def mark_retry_or_dead(
+        self,
+        event_id: str,
+        attempts: int,
+        error: str,
+        max_retries: int,
+        backoff_sec: float = 0.0,
+    ) -> str:
+        now = time.time()
+        new_status = "DEAD_LETTER" if attempts >= max_retries else "RETRY_PENDING"
+        next_attempt = now + backoff_sec if new_status == "RETRY_PENDING" else now
+        with self.lock:
+            self.conn.execute(
+                """
+                UPDATE events
+                SET status = ?, attempts = ?, last_error = ?, updated_at = ?, next_attempt_at = ?
+                WHERE event_id = ?
+                """,
+                (new_status, attempts, error, now, next_attempt, event_id),
             )
             self.conn.commit()
         return new_status
+
+    def replay(self, event_id: str) -> tuple[bool, str]:
+        now = time.time()
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT status FROM events WHERE event_id = ?", (event_id,)
+            ).fetchone()
+            if row is None:
+                return False, "NOT_FOUND"
+            current_status = str(row["status"])
+            if current_status != "DEAD_LETTER":
+                return False, current_status
+            self.conn.execute(
+                """
+                UPDATE events
+                SET status = 'RETRY_PENDING', attempts = 0, last_error = '', next_attempt_at = ?, updated_at = ?
+                WHERE event_id = ?
+                """,
+                (now, now, event_id),
+            )
+            self.conn.commit()
+            return True, "RETRY_PENDING"
 
     def get_status(self, event_id: str | None = None) -> list[dict[str, Any]]:
         with self.lock:
@@ -184,52 +269,70 @@ class MiddlewareRuntime:
                 time.sleep(0.02)
         if self._last_cfg:
             return dict(self._last_cfg)
-        return {"adapter_url": "", "delivery_timeout_sec": 1.0, "retry_interval_sec": 0.3, "max_retries": 5}
+        return {
+            "adapter_url": "",
+            "delivery_timeout_sec": 1.0,
+            "retry_interval_sec": 0.3,
+            "backoff_multiplier": 1.0,
+            "backoff_max_sec": 10.0,
+            "max_retries": 5,
+        }
 
     def _deliver_one(self, row: dict[str, Any]) -> None:
         cfg = self.get_cfg()
-        adapter_url = cfg.get("adapter_url", "")
+        event_id = row["event_id"]
+        adapter_url = (cfg.get("adapter_url") or "").strip()
         if not adapter_url:
+            self.queue.set_last_error(event_id, "ADAPTER_URL_MISSING")
             return
+
         timeout_sec = float(cfg.get("delivery_timeout_sec", 1.0))
         max_retries = int(cfg.get("max_retries", 5))
+        retry_interval = float(cfg.get("retry_interval_sec", 0.3))
+        backoff_mult = float(cfg.get("backoff_multiplier", 1.0))
+        backoff_max = float(cfg.get("backoff_max_sec", 10.0))
         attempts = int(row["attempts"]) + 1
-        event_id = row["event_id"]
+        backoff_sec = min(retry_interval * (backoff_mult ** (attempts - 1)), backoff_max)
 
-        req = urllib.request.Request(
-            adapter_url,
-            data=row["payload_json"].encode("utf-8"),
-            headers={"Content-Type": "application/json; charset=utf-8"},
-            method="POST",
-        )
         try:
+            req = urllib.request.Request(
+                adapter_url,
+                data=row["payload_json"].encode("utf-8"),
+                headers={"Content-Type": "application/json; charset=utf-8"},
+                method="POST",
+            )
             with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
                 self.queue.mark_delivered(event_id, attempts, result)
         except urllib.error.HTTPError as err:
             detail = err.read().decode("utf-8", errors="replace")
             if err.code == 400:
-                # Loi schema/du lieu vinh vien -> dua thang vao Dead Letter
-                self.queue.mark_retry_or_dead(
-                    event_id, max_retries, f"HTTP 400: {detail}", max_retries
-                )
+                self.queue.mark_dead(event_id, attempts, f"HTTP 400: {detail}")
             else:
                 self.queue.mark_retry_or_dead(
-                    event_id, attempts, f"HTTP {err.code}: {detail}", max_retries
+                    event_id, attempts, f"HTTP {err.code}: {detail}", max_retries, backoff_sec=backoff_sec
                 )
         except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError) as net_err:
             self.queue.mark_retry_or_dead(
-                event_id, attempts, f"Delivery error: {net_err}", max_retries
+                event_id, attempts, f"Delivery error: {net_err}", max_retries, backoff_sec=backoff_sec
+            )
+        except Exception as exc:
+            self.queue.mark_retry_or_dead(
+                event_id, attempts, f"Unexpected error: {exc!r}", max_retries, backoff_sec=backoff_sec
             )
 
     def _worker_loop(self) -> None:
         while not self.stop_event.is_set():
-            pending = self.queue.fetch_pending()
-            for row in pending:
-                if self.stop_event.is_set():
-                    break
-                self._deliver_one(row)
-            interval = float(self.get_cfg().get("retry_interval_sec", 0.3))
+            interval = 0.3
+            try:
+                interval = float(self.get_cfg().get("retry_interval_sec", 0.3))
+                pending = self.queue.fetch_pending()
+                for row in pending:
+                    if self.stop_event.is_set():
+                        break
+                    self._deliver_one(row)
+            except Exception:
+                pass
             self.stop_event.wait(interval)
 
     def start_worker(self) -> None:
@@ -273,7 +376,16 @@ def create_middleware_server(
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
             if parsed.path == "/health":
-                self._send_json(200, {"status": "UP", "service": "MiddlewareBroker", **runtime.get_cfg()})
+                worker_alive = bool(runtime.worker_thread and runtime.worker_thread.is_alive())
+                self._send_json(
+                    200,
+                    {
+                        "status": "UP",
+                        "service": "MiddlewareBroker",
+                        "worker_alive": worker_alive,
+                        **runtime.get_cfg(),
+                    },
+                )
                 return
             if parsed.path == "/events/status":
                 qs = parse_qs(parsed.query)
@@ -283,7 +395,32 @@ def create_middleware_server(
             self._send_json(404, {"error": "NOT_FOUND"})
 
         def do_POST(self) -> None:
-            if urlparse(self.path).path != "/events/enrollment":
+            parsed = urlparse(self.path)
+            if parsed.path == "/events/replay":
+                qs = parse_qs(parsed.query)
+                eid = (qs.get("eventId", [""])[0] or "").strip()
+                if not eid:
+                    self._send_json(400, {"error": "MISSING_EVENT_ID", "message": "Thieu tham so eventId"})
+                    return
+                ok, info = runtime.queue.replay(eid)
+                if not ok:
+                    if info == "NOT_FOUND":
+                        self._send_json(404, {"replayed": False, "eventId": eid, "error": "NOT_FOUND"})
+                    else:
+                        self._send_json(
+                            409,
+                            {
+                                "replayed": False,
+                                "eventId": eid,
+                                "status": info,
+                                "error": "NOT_IN_DEAD_LETTER",
+                            },
+                        )
+                    return
+                self._send_json(200, {"replayed": True, "eventId": eid, "status": info})
+                return
+
+            if parsed.path != "/events/enrollment":
                 self._send_json(404, {"error": "ENDPOINT_NOT_FOUND"})
                 return
 
@@ -303,6 +440,18 @@ def create_middleware_server(
                 return
 
             status, created = runtime.queue.enqueue(event)
+            if status == "CONFLICT":
+                self._send_json(
+                    409,
+                    {
+                        "accepted": False,
+                        "error": "EVENT_ID_CONFLICT",
+                        "eventId": event["eventId"],
+                        "message": "eventId da ton tai voi noi dung khac.",
+                    },
+                )
+                return
+
             self._send_json(
                 202,
                 {

@@ -94,3 +94,36 @@ def submit_enrollment_loose(
             "middleware_response": None,
             "error": str(exc),
         }
+
+
+def get_enrollment_status(
+    event_id: str,
+    config_path: Path = DEFAULT_CONFIG_PATH,
+    status_url_override: str | None = None,
+) -> dict[str, Any]:
+    """Truy van trang thai cuoi cung cua su kien qua status_url trong config."""
+    cfg = load_academic_b_config(config_path)
+    base_status_url = status_url_override or os.environ.get("ACADEMIC_STATUS_URL") or cfg["status_url"]
+    timeout_sec = float(cfg.get("request_timeout_sec", 1.5))
+    url = f"{base_status_url}?eventId={event_id}"
+    with urllib.request.urlopen(url, timeout=timeout_sec) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    events = data.get("events", [])
+    if not events:
+        return {
+            "found": False,
+            "eventId": event_id,
+            "status": "NOT_FOUND",
+            "attempts": 0,
+            "last_error": "",
+            "result": None,
+        }
+    ev = events[0]
+    return {
+        "found": True,
+        "eventId": event_id,
+        "status": ev["status"],
+        "attempts": ev["attempts"],
+        "last_error": ev.get("last_error", ""),
+        "result": ev.get("result"),
+    }

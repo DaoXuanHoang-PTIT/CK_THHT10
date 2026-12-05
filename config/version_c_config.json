@@ -1,0 +1,13 @@
+{
+  "academic_c": {
+    "adapter_url": "http://127.0.0.1:8301/adapter/charge",
+    "request_timeout_sec": 1.0
+  },
+  "adapter": {
+    "host": "127.0.0.1",
+    "port": 8301,
+    "finance_url": "http://127.0.0.1:8302/finance/internal/bill",
+    "target_internal_schema": "v1",
+    "request_timeout_sec": 0.8
+  }
+}

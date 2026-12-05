@@ -2,11 +2,26 @@ test_01_baseline_business_rule_drift_in_a_vs_correct_in_b (test_coupling_compari
 test_02_location_change_breaks_a_but_not_b (test_coupling_comparison.TestCouplingComparison.test_02_location_change_breaks_a_but_not_b) ... ok
 test_03_schema_change_breaks_a_but_adapter_isolates_b (test_coupling_comparison.TestCouplingComparison.test_03_schema_change_breaks_a_but_adapter_isolates_b) ... ok
 test_04_high_latency_rejects_a_but_b_accepts_and_recovers (test_coupling_comparison.TestCouplingComparison.test_04_high_latency_rejects_a_but_b_accepts_and_recovers) ... ok
-test_05_finance_offline_and_recovery_plus_contract_error (test_coupling_comparison.TestCouplingComparison.test_05_finance_offline_and_recovery_plus_contract_error) ... ok
-test_06_queue_with_tight_schema_still_fails_dead_letter (test_coupling_comparison.TestCouplingComparison.test_06_queue_with_tight_schema_still_fails_dead_letter)
-Chung minh Message Queue khong mac dinh long neu gui sai schema noi bo. ... ok
+test_05_finance_offline_same_port_and_contract_validation (test_coupling_comparison.TestCouplingComparison.test_05_finance_offline_same_port_and_contract_validation) ... ok
+test_06_queue_with_tight_schema_and_unknown_discount_dead_letter (test_coupling_comparison.TestCouplingComparison.test_06_queue_with_tight_schema_and_unknown_discount_dead_letter) ... ok
+test_07_version_a_ghost_invoice_and_duplicate_on_retry (test_coupling_comparison.TestCouplingComparison.test_07_version_a_ghost_invoice_and_duplicate_on_retry)
+C6: Finance A cham 0.8s, timeout 0.3s -> Academic A bao loi nhung van co 1 hoa don; gui lai thanh 2. ... ok
+test_08_version_b_slow_finance_delivers_once_with_idempotency (test_coupling_comparison.TestCouplingComparison.test_08_version_b_slow_finance_delivers_once_with_idempotency)
+C5, C6: Finance B cham -> DELIVERED, received_count >= 2 nhung chi 1 hoa don. ... ok
+test_09_finance_b_restart_same_port_config_sha_unchanged (test_coupling_comparison.TestCouplingComparison.test_09_finance_b_restart_same_port_config_sha_unchanged)
+C7: Tat Finance B, bat lai dung cong cu -> DELIVERED 970000, SHA-256 config giu nguyen. ... ok
+test_10_middleware_sqlite_persistence_across_restart (test_coupling_comparison.TestCouplingComparison.test_10_middleware_sqlite_persistence_across_restart)
+C8: Middleware dung file SQLite: tat thi Academic B bi tu choi; bat lai thi su kien cu van con. ... ok
+test_11_dead_letter_attempts_and_replay_api (test_coupling_comparison.TestCouplingComparison.test_11_dead_letter_attempts_and_replay_api)
+C1, C3: DEAD_LETTER ghi attempts == 1; replay tra 400, 404, 200 (DELIVERED), 409. ... ok
+test_12_version_c_http_loose_dimensions_and_temporal_limit (test_coupling_comparison.TestCouplingComparison.test_12_version_c_http_loose_dimensions_and_temporal_limit)
+C9: Phien ban C dung 5155000 cho SV002; doi port + v2 OK; cham hoac tat -> that bai (HTTP 503). ... ok
+test_13_finance_b_concurrent_idempotency_24_requests (test_coupling_comparison.TestCouplingComparison.test_13_finance_b_concurrent_idempotency_24_requests)
+C5: 24 request dong thoi cung eventId toi Finance B -> 1 BILLED, 23 IDEMPOTENT_OK. ... ok
+test_14_queue_backoff_and_worker_resilience (test_coupling_comparison.TestCouplingComparison.test_14_queue_backoff_and_worker_resilience)
+C2, C13: Backoff an su kien trong fetch_pending(); worker khong chet khi gap URL/JSON loi. ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 12.736s
+Ran 14 tests in 29.570s
 
 OK

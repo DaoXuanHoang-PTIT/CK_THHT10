@@ -1,8 +1,8 @@
 """Phien ban B - Finance Service B (Dich vu dich).
 
 Tu so huu quy tac tinh hoc phi (tinh tu don gia, phi thuc hanh, mien giam),
-dam bao idempotent theo ma giao dich va ho tro mo phong doi schema noi bo (v1 <-> v2)
-cung do tre phan hoi (delay_sec).
+dam bao idempotent nguyen tu theo eventId va ho tro mo phong doi schema noi bo (v1 <-> v2)
+cung do tre phan hoi (delay_sec) va endpoint /admin/delay.
 """
 
 from __future__ import annotations
@@ -10,11 +10,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -27,7 +28,9 @@ class FinanceBState:
     def __init__(self, schema_mode: str = "v1", delay_sec: float = 0.0) -> None:
         self.schema_mode = schema_mode
         self.delay_sec = delay_sec
+        self.lock = threading.Lock()
         self.invoices_by_event: dict[str, dict[str, Any]] = {}
+        self.received_count: dict[str, int] = {}
         with DATA_PATH.open("r", encoding="utf-8") as f:
             self.pricing = json.load(f)["finance_pricing_policy"]
 
@@ -72,7 +75,22 @@ def create_finance_b_server(
             self._send_json(404, {"error": "NOT_FOUND"})
 
         def do_POST(self) -> None:
-            if urlparse(self.path).path != "/finance/internal/bill":
+            parsed = urlparse(self.path)
+            if parsed.path == "/admin/delay":
+                qs = parse_qs(parsed.query)
+                sec_raw = qs.get("sec", [""])[0]
+                try:
+                    sec_val = float(sec_raw)
+                    if sec_val < 0:
+                        raise ValueError("sec must be >= 0")
+                except ValueError:
+                    self._send_json(400, {"error": "INVALID_DELAY", "message": "Tham so sec khong hop le"})
+                    return
+                state.delay_sec = sec_val
+                self._send_json(200, {"status": "UPDATED", "delay_sec": state.delay_sec})
+                return
+
+            if parsed.path != "/finance/internal/bill":
                 self._send_json(404, {"error": "ENDPOINT_NOT_FOUND"})
                 return
 
@@ -108,7 +126,6 @@ def create_finance_b_server(
                     for c in payload["courses"]
                 ]
             else:
-                # Schema noi bo v2: doi hoan toan ten truong du lieu
                 required_v2 = ("tx_ref", "learner_code", "study_track", "waiver_code", "subjects")
                 missing = [k for k in required_v2 if k not in payload]
                 if missing:
@@ -130,35 +147,64 @@ def create_finance_b_server(
                     for s in payload["subjects"]
                 ]
 
-            if tx_id in state.invoices_by_event:
-                self._send_json(200, {"status": "IDEMPOTENT_OK", **state.invoices_by_event[tx_id]})
+            if program_type not in state.pricing["price_per_credit"]:
+                self._send_json(
+                    400,
+                    {
+                        "error": "UNKNOWN_PROGRAM_TYPE",
+                        "message": f"He dao tao '{program_type}' khong ton tai trong bang gia Finance.",
+                    },
+                )
                 return
 
-            price = int(state.pricing["price_per_credit"].get(program_type, 480000))
+            if discount_code not in state.pricing["discount_rates"]:
+                self._send_json(
+                    400,
+                    {
+                        "error": "UNKNOWN_DISCOUNT_CODE",
+                        "message": f"Ma mien giam '{discount_code}' khong ton tai trong chinh sach Finance.",
+                    },
+                )
+                return
+
+            price = int(state.pricing["price_per_credit"][program_type])
             lab_unit = int(state.pricing["lab_fee_per_course"])
-            discount_rate = float(state.pricing["discount_rates"].get(discount_code, 0.0))
+            discount_rate = float(state.pricing["discount_rates"][discount_code])
 
             base_tuition = sum(item["credits"] * price for item in course_items)
             lab_fee = sum(lab_unit for item in course_items if item["has_lab"])
             discount_amount = int(round(base_tuition * discount_rate))
             final_tuition = base_tuition - discount_amount + lab_fee
 
-            invoice = {
-                "invoiceId": f"INV-B-{len(state.invoices_by_event) + 1:03d}",
-                "eventId": tx_id,
-                "studentId": student_id,
-                "programType": program_type,
-                "baseTuition": base_tuition,
-                "labFee": lab_fee,
-                "discountAmount": discount_amount,
-                "finalTuition": final_tuition,
-                "currency": "VND",
-                "internalSchemaUsed": state.schema_mode,
-            }
-            state.invoices_by_event[tx_id] = invoice
-            self._send_json(200, {"status": "BILLED", **invoice})
+            with state.lock:
+                state.received_count[tx_id] = state.received_count.get(tx_id, 0) + 1
+                existing_invoice = state.invoices_by_event.get(tx_id)
+                if existing_invoice is not None:
+                    resp_status = "IDEMPOTENT_OK"
+                    resp_invoice = existing_invoice
+                else:
+                    invoice = {
+                        "invoiceId": f"INV-B-{tx_id}",
+                        "eventId": tx_id,
+                        "studentId": student_id,
+                        "programType": program_type,
+                        "baseTuition": base_tuition,
+                        "labFee": lab_fee,
+                        "discountAmount": discount_amount,
+                        "finalTuition": final_tuition,
+                        "currency": "VND",
+                        "internalSchemaUsed": state.schema_mode,
+                    }
+                    state.invoices_by_event[tx_id] = invoice
+                    resp_status = "BILLED"
+                    resp_invoice = invoice
 
-    return ThreadingHTTPServer((host, port), Handler), state
+            self._send_json(200, {"status": resp_status, **resp_invoice})
+
+    class ConcurrentThreadingHTTPServer(ThreadingHTTPServer):
+        request_queue_size = 64
+
+    return ConcurrentThreadingHTTPServer((host, port), Handler), state
 
 
 def main() -> None:

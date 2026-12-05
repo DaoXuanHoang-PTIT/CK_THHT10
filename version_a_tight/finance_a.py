@@ -11,10 +11,11 @@ import argparse
 import json
 import sys
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -73,7 +74,22 @@ def create_finance_a_server(
             self._send_json(404, {"error": "NOT_FOUND"})
 
         def do_POST(self) -> None:
-            path = urlparse(self.path).path
+            parsed = urlparse(self.path)
+            path = parsed.path
+            if path == "/admin/delay":
+                qs = parse_qs(parsed.query)
+                sec_raw = qs.get("sec", [""])[0]
+                try:
+                    sec_val = float(sec_raw)
+                    if sec_val < 0:
+                        raise ValueError("sec must be >= 0")
+                except ValueError:
+                    self._send_json(400, {"error": "INVALID_DELAY", "message": "Tham so sec khong hop le"})
+                    return
+                state.delay_sec = sec_val
+                self._send_json(200, {"status": "UPDATED", "delay_sec": state.delay_sec})
+                return
+
             if path != "/api/v1/tuition/charge":
                 self._send_json(404, {"error": "ENDPOINT_NOT_FOUND", "path": path})
                 return
@@ -126,7 +142,7 @@ def create_finance_a_server(
                 charged = sum(int(c["credits"]) * price for c in payload["course_items"])
 
             record = {
-                "invoiceId": f"INV-A-{len(state.received_charges) + 1:03d}",
+                "invoiceId": f"INV-A-{uuid.uuid4().hex[:8].upper()}",
                 "studentId": student_id,
                 "chargedAmount": charged,
                 "schemaMode": state.schema_mode,
